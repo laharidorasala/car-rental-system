@@ -1,2 +1,15 @@
-# car-rental-system
-Car Rental System built using Python and MySQL that manages customers, car inventory, and rental bookings with database integration.
+# Car Rental System
+
+A simple Car Rental Management System built using Python and MySQL.
+
+## Features
+- Customer management
+- Car inventory management
+- Car booking system
+- SQL database integration
+
+## Technologies
+- Python
+- MySQL
+- SQL
+- mysql-connector-python
