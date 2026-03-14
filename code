@@ -1,0 +1,125 @@
+import mysql.connector
+
+# connect to MySQL database
+db = mysql.connector.connect(
+    host="localhost",
+    user="root",
+    password="your_password",   # change this
+    database="car_rental_system"
+)
+
+cursor = db.cursor()
+
+# show customers
+def show_customers():
+    cursor.execute("SELECT * FROM customers")
+    results = cursor.fetchall()
+
+    print("\nCustomers:")
+    for r in results:
+        print(r)
+
+
+# show cars
+def show_cars():
+    cursor.execute("SELECT * FROM cars")
+    results = cursor.fetchall()
+
+    print("\nCars:")
+    for r in results:
+        print(r)
+
+
+# book car
+def book_car():
+
+    customer_id = int(input("Enter customer ID: "))
+    car_id = int(input("Enter car ID: "))
+    booking_date = input("Enter booking date (YYYY-MM-DD): ")
+    return_date = input("Enter return date (YYYY-MM-DD): ")
+    total_price = float(input("Enter total price: "))
+
+    query = """
+    INSERT INTO car_booking
+    (customer_id, car_id, booking_date, return_date, total_price)
+    VALUES (%s,%s,%s,%s,%s)
+    """
+
+    values = (customer_id, car_id, booking_date, return_date, total_price)
+
+    cursor.execute(query, values)
+    db.commit()
+
+    print("Car booked successfully!")
+
+
+
+# view bookings with join
+def view_bookings():
+
+    query = """
+    SELECT customers.name, cars.brand, cars.model,
+    car_booking.booking_date, car_booking.return_date
+    FROM car_booking
+    JOIN customers ON car_booking.customer_id = customers.customer_id
+    JOIN cars ON car_booking.car_id = cars.car_id
+    """
+
+    cursor.execute(query)
+
+    results = cursor.fetchall()
+
+    print("\nBooking Details:")
+    for r in results:
+        print(r)
+
+
+
+# update car availability
+def update_car():
+
+    car_id = int(input("Enter car ID to mark unavailable: "))
+
+    query = "UPDATE cars SET available = FALSE WHERE car_id = %s"
+
+    cursor.execute(query,(car_id,))
+    db.commit()
+
+    print("Car availability updated!")
+
+
+
+# main menu
+while True:
+
+    print("\n--- Car Rental System ---")
+    print("1. View Customers")
+    print("2. View Cars")
+    print("3. Book Car")
+    print("4. View Bookings")
+    print("5. Update Car Availability")
+    print("6. Exit")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        show_customers()
+
+    elif choice == "2":
+        show_cars()
+
+    elif choice == "3":
+        book_car()
+
+    elif choice == "4":
+        view_bookings()
+
+    elif choice == "5":
+        update_car()
+
+    elif choice == "6":
+        print("Exiting...")
+        break
+
+    else:
+        print("Invalid choice!")
